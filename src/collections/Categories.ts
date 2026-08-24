@@ -1,8 +1,7 @@
 import type { CollectionConfig } from 'payload'
-
+import { slugField } from 'payload'
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
-import { slugField } from 'payload'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -13,16 +12,54 @@ export const Categories: CollectionConfig = {
     update: authenticated,
   },
   admin: {
-    useAsTitle: 'title',
+    useAsTitle: 'nom',
+    defaultColumns: ['nom', 'couleur', 'parent', 'ordre'],
   },
   fields: [
     {
-      name: 'title',
+      name: 'nom',
       type: 'text',
       required: true,
     },
-    slugField({
-      position: undefined,
-    }),
+    ...slugField('nom'),
+    {
+      name: 'description',
+      type: 'textarea',
+    },
+    {
+      name: 'parent',
+      type: 'relationship',
+      relationTo: 'categories',
+      admin: {
+        description: 'Catégorie parente (pour hiérarchie)',
+      },
+    },
+    {
+      name: 'couleur',
+      type: 'select',
+      options: [
+        { label: 'Rouge (Urgence)', value: 'rouge' },
+        { label: 'Vert (Dialogue)', value: 'vert' },
+        { label: 'Bleu (Profondeur)', value: 'bleu' },
+      ],
+      admin: {
+        description: 'Couleur de signalétique I-Dialogos',
+      },
+    },
+    {
+      name: 'icone',
+      type: 'text',
+      admin: {
+        description: 'Emoji ou nom icône',
+      },
+    },
+    {
+      name: 'ordre',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        description: 'Ordre d\'affichage (0 = défaut)',
+      },
+    },
   ],
 }
