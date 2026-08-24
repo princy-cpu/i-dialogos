@@ -23,10 +23,7 @@ export const Articles: CollectionConfig<'articles'> = {
     slug: true,
     categorie: true,
     auteurs: true,
-    meta: {
-      description: true,
-      image: true,
-    },
+    imageUne: true,
   },
   admin: {
     useAsTitle: 'titre',
