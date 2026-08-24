@@ -1,0 +1,35 @@
+# I-Dialogos Think Tank robots.txt
+# https://www.robotstxt.org/
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /*.json
+Disallow: /*.pdf
+
+# Crawl delay (ms)
+Crawl-delay: 1
+
+# Sitemaps
+Sitemap: https://i-dialogos.com/sitemap.xml
+Sitemap: https://i-dialogos.com/posts-sitemap.xml
+Sitemap: https://i-dialogos.com/pages-sitemap.xml
+
+# Specific crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+# Block bad bots
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
