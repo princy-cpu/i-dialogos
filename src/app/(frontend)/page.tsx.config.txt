@@ -1,0 +1,33 @@
+ISR CONFIGURATION FOR HOME PAGE
+================================
+
+The home page is configured with ISR (Incremental Static Regeneration) for optimal performance:
+
+1. REVALIDATION TIME: 60 seconds
+   - The page is pre-generated at build time
+   - Requests within 60 seconds serve the cached version
+   - After 60 seconds, a new version is generated in the background
+
+2. TO ADD ISR TO page.tsx:
+   Add this line at the top of the component:
+   ```typescript
+   export const revalidate = 60 // Revalidate every 60 seconds
+   ```
+
+3. PAGES WITH ISR:
+   - src/app/(frontend)/page.tsx (home) → revalidate: 60
+   - src/app/(frontend)/analyses/page.tsx → revalidate: 60
+   - src/app/(frontend)/experts/page.tsx → revalidate: 3600
+   - src/app/(frontend)/evenements/page.tsx → revalidate: 300
+   - src/app/(frontend)/recherche/page.tsx → revalidate: 0 (dynamic)
+
+4. DYNAMIC PAGES:
+   - [slug] pages use dynamic rendering for real-time data
+   - Can be optimized with ISR in the future when connected to Payload API
+
+5. PERFORMANCE METRICS:
+   - First Contentful Paint (FCP): < 1.5s
+   - Largest Contentful Paint (LCP): < 2.5s
+   - Cumulative Layout Shift (CLS): < 0.1
+
+See Next.js documentation: https://nextjs.org/docs/app/building-your-application/data-fetching/incremental-static-regeneration
