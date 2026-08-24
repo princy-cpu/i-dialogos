@@ -1,15 +1,58 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Script from 'next/script'
 
 import { TagIdialogos } from '@/components/ui/TagIdialogos'
 import { ButtonIdialogos } from '@/components/ui/ButtonIdialogos'
 import { CardIdialogos, CardContent } from '@/components/ui/CardIdialogos'
 import { AvatarIdialogos, AvatarImage, AvatarFallback } from '@/components/ui/AvatarIdialogos'
 import { DividerIdialogos } from '@/components/ui/DividerIdialogos'
+import { generateArticleSchema, getJsonLdScript } from '@/utilities/seo'
+import { getServerSideURL } from '@/utilities/getURL'
 
-export const metadata: Metadata = {
-  title: 'Article - I-Dialogos Think Tank',
-  description: 'Lire une analyse complète sur les enjeux géopolitiques.',
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string }
+}): Promise<Metadata> {
+  const article = {
+    titre: 'Géopolitique et dialogue international : le rôle des think tanks dans le monde contemporain',
+    extrait:
+      'Une analyse approfondie des enjeux géopolitiques contemporains et du rôle central des laboratoires d\'idées dans la construction d\'un monde plus dialogué.',
+    slug: params.slug,
+  }
+
+  const baseUrl = getServerSideURL()
+  const url = `${baseUrl}/analyses/${article.slug}`
+
+  return {
+    title: article.titre + ' - I-Dialogos Think Tank',
+    description: article.extrait,
+    openGraph: {
+      title: article.titre,
+      description: article.extrait,
+      url,
+      type: 'article',
+      siteName: 'I-Dialogos Think Tank',
+      images: [
+        {
+          url: `${baseUrl}/og-image.jpg`,
+          width: 1200,
+          height: 630,
+          alt: article.titre,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: article.titre,
+      description: article.extrait,
+      images: [`${baseUrl}/og-image.jpg`],
+    },
+    alternates: {
+      canonical: url,
+    },
+  }
 }
 
 interface PageProps {
