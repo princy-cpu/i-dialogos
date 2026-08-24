@@ -1,5 +1,4 @@
 import type { CollectionConfig } from 'payload'
-import { slugField } from 'payload'
 import {
   BlocksFeature,
   FixedToolbarFeature,
@@ -43,7 +42,25 @@ export const Articles: CollectionConfig<'articles'> = {
       name: 'sousTitre',
       type: 'text',
     },
-    ...slugField('titre'),
+    {
+      name: 'slug',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+      },
+      hooks: {
+        beforeValidate: [
+          ({ data }) => {
+            if (data?.slug === undefined && data?.titre) {
+              data.slug = data.titre
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w-]/g, '')
+            }
+          },
+        ],
+      },
+    },
     {
       name: 'extrait',
       type: 'textarea',

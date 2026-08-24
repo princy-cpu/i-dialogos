@@ -1,5 +1,4 @@
 import type { CollectionConfig } from 'payload'
-import { slugField } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
 export const Evenements: CollectionConfig<'evenements'> = {
@@ -17,7 +16,25 @@ export const Evenements: CollectionConfig<'evenements'> = {
       type: 'text',
       required: true,
     },
-    ...slugField('titre'),
+    {
+      name: 'slug',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+      },
+      hooks: {
+        beforeValidate: [
+          ({ data }) => {
+            if (data?.slug === undefined && data?.titre) {
+              data.slug = data.titre
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w-]/g, '')
+            }
+          },
+        ],
+      },
+    },
     {
       name: 'description',
       type: 'richText',

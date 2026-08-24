@@ -1,5 +1,4 @@
 import type { CollectionConfig } from 'payload'
-import { slugField } from 'payload'
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 
@@ -21,7 +20,25 @@ export const Categories: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    ...slugField('nom'),
+    {
+      name: 'slug',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+      },
+      hooks: {
+        beforeValidate: [
+          ({ data }) => {
+            if (data?.slug === undefined && data?.nom) {
+              data.slug = data.nom
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w-]/g, '')
+            }
+          },
+        ],
+      },
+    },
     {
       name: 'description',
       type: 'textarea',

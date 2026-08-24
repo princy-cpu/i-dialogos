@@ -69,8 +69,13 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
-    media: Media;
+    articles: Article;
+    auteurs: Auteur;
     categories: Category;
+    evenements: Evenement;
+    experts: Expert;
+    media: Media;
+    tags: Tag;
     users: User;
     redirects: Redirect;
     forms: Form;
@@ -91,8 +96,13 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    auteurs: AuteursSelect<false> | AuteursSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    evenements: EvenementsSelect<false> | EvenementsSelect<true>;
+    experts: ExpertsSelect<false> | ExpertsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
@@ -112,10 +122,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    settings: Setting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    settings: SettingsSelect<false> | SettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -395,13 +407,25 @@ export interface FolderInterface {
  */
 export interface Category {
   id: number;
-  title: string;
+  nom: string;
+  slug?: string | null;
+  description?: string | null;
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * Catégorie parente (pour hiérarchie)
    */
-  generateSlug?: boolean | null;
-  slug: string;
   parent?: (number | null) | Category;
+  /**
+   * Couleur de signalétique I-Dialogos
+   */
+  couleur?: ('rouge' | 'vert' | 'bleu') | null;
+  /**
+   * Emoji ou nom icône
+   */
+  icone?: string | null;
+  /**
+   * Ordre d'affichage (0 = défaut)
+   */
+  ordre?: number | null;
   breadcrumbs?:
     | {
         doc?: (number | null) | Category;
@@ -774,6 +798,244 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  titre: string;
+  sousTitre?: string | null;
+  slug?: string | null;
+  /**
+   * Texte court pour les cartes et SEO (max 160 caractères)
+   */
+  extrait?: string | null;
+  contenu: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  imageUne?: (number | null) | Media;
+  auteurs: (number | Auteur)[];
+  categorie: number | Category;
+  tags?: (number | Tag)[] | null;
+  typeContenu: 'analyse' | 'chronique' | 'note' | 'tribune' | 'entretien' | 'infolettre';
+  langue?: ('fr' | 'en' | 'es' | 'ar') | null;
+  /**
+   * Articles dans les autres langues
+   */
+  traductions?: (number | Article)[] | null;
+  datePublication?: string | null;
+  /**
+   * Estimé en minutes (calculé automatiquement)
+   */
+  tempsLecture?: number | null;
+  statut?: ('brouillon' | 'publie' | 'archive') | null;
+  /**
+   * Article mis en avant sur la page d'accueil
+   */
+  featured?: boolean | null;
+  meta?: {
+    /**
+     * Titre pour les résultats de recherche
+     */
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    ogImage?: (number | null) | Media;
+  };
+  vues?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "auteurs".
+ */
+export interface Auteur {
+  id: number;
+  nom: string;
+  slug?: string | null;
+  photo?: (number | null) | Media;
+  biographie?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Ex: Professeur de géopolitique
+   */
+  titrePoste?: string | null;
+  /**
+   * Ex: Columbia University
+   */
+  affiliation?: string | null;
+  /**
+   * Code ISO 2 caractères (ex: US, FR)
+   */
+  pays?: string | null;
+  /**
+   * Emoji drapeau ou code pays
+   */
+  drapeau?: string | null;
+  email?: string | null;
+  /**
+   * Nom d'utilisateur Twitter (sans @)
+   */
+  twitter?: string | null;
+  /**
+   * URL du profil LinkedIn
+   */
+  linkedin?: string | null;
+  /**
+   * Domaines d'expertise (tags libres)
+   */
+  expertise?:
+    | {
+        domain?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  actif?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  nom: string;
+  slug?: string | null;
+  type?: ('geographique' | 'thematique') | null;
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "evenements".
+ */
+export interface Evenement {
+  id: number;
+  titre: string;
+  slug?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Nom du lieu (ex: Salle des colloques)
+   */
+  lieu?: string | null;
+  ville: string;
+  /**
+   * Code ISO 2 caractères
+   */
+  pays?: string | null;
+  dateDebut: string;
+  dateFin?: string | null;
+  type: 'forum' | 'colloque' | 'rencontre' | 'assemblee' | 'webinaire';
+  image?: (number | null) | Media;
+  /**
+   * URL d'inscription (Eventbrite, etc.)
+   */
+  lienInscription?: string | null;
+  intervenants?: (number | Auteur)[] | null;
+  statut?: ('annonce' | 'en-cours' | 'passe') | null;
+  /**
+   * Résumé/compte-rendu après l'événement
+   */
+  compteRendu?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experts".
+ */
+export interface Expert {
+  id: number;
+  nom: string;
+  photo: number | Media;
+  /**
+   * Code ISO 2 caractères (ex: US, FR)
+   */
+  pays?: string | null;
+  continent?: ('europe' | 'afrique' | 'ameriques' | 'asie' | 'moyen-orient' | 'oceanie') | null;
+  /**
+   * Domaine de spécialité
+   */
+  specialite?: string | null;
+  /**
+   * Organisation ou université
+   */
+  affiliation?: string | null;
+  /**
+   * Citation courte pour la section "Voix du monde"
+   */
+  citation?: string | null;
+  /**
+   * Lien vers le profil complet Auteur si disponible
+   */
+  lienProfil?: (number | null) | Auteur;
+  /**
+   * Afficher dans la galerie d'experts
+   */
+  visible?: boolean | null;
+  /**
+   * Ordre d'affichage dans la galerie (0 = défaut)
+   */
+  ordre?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -971,12 +1233,32 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
+        relationTo: 'articles';
+        value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'auteurs';
+        value: number | Auteur;
       } | null)
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'evenements';
+        value: number | Evenement;
+      } | null)
+    | ({
+        relationTo: 'experts';
+        value: number | Expert;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
       } | null)
     | ({
         relationTo: 'users';
@@ -1212,6 +1494,127 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  titre?: T;
+  sousTitre?: T;
+  slug?: T;
+  extrait?: T;
+  contenu?: T;
+  imageUne?: T;
+  auteurs?: T;
+  categorie?: T;
+  tags?: T;
+  typeContenu?: T;
+  langue?: T;
+  traductions?: T;
+  datePublication?: T;
+  tempsLecture?: T;
+  statut?: T;
+  featured?: T;
+  meta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  vues?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "auteurs_select".
+ */
+export interface AuteursSelect<T extends boolean = true> {
+  nom?: T;
+  slug?: T;
+  photo?: T;
+  biographie?: T;
+  titrePoste?: T;
+  affiliation?: T;
+  pays?: T;
+  drapeau?: T;
+  email?: T;
+  twitter?: T;
+  linkedin?: T;
+  expertise?:
+    | T
+    | {
+        domain?: T;
+        id?: T;
+      };
+  actif?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  nom?: T;
+  slug?: T;
+  description?: T;
+  parent?: T;
+  couleur?: T;
+  icone?: T;
+  ordre?: T;
+  breadcrumbs?:
+    | T
+    | {
+        doc?: T;
+        url?: T;
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "evenements_select".
+ */
+export interface EvenementsSelect<T extends boolean = true> {
+  titre?: T;
+  slug?: T;
+  description?: T;
+  lieu?: T;
+  ville?: T;
+  pays?: T;
+  dateDebut?: T;
+  dateFin?: T;
+  type?: T;
+  image?: T;
+  lienInscription?: T;
+  intervenants?: T;
+  statut?: T;
+  compteRendu?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experts_select".
+ */
+export interface ExpertsSelect<T extends boolean = true> {
+  nom?: T;
+  photo?: T;
+  pays?: T;
+  continent?: T;
+  specialite?: T;
+  affiliation?: T;
+  citation?: T;
+  lienProfil?: T;
+  visible?: T;
+  ordre?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -1306,21 +1709,13 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
+ * via the `definition` "tags_select".
  */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  generateSlug?: T;
+export interface TagsSelect<T extends boolean = true> {
+  nom?: T;
   slug?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
+  type?: T;
+  description?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1682,6 +2077,51 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  nomSite: string;
+  /**
+   * Sous-titre du site
+   */
+  tagline?: string | null;
+  emailContact: string;
+  reseaux?: {
+    /**
+     * URL du profil Twitter/X
+     */
+    twitter?: string | null;
+    /**
+     * URL du profil LinkedIn
+     */
+    linkedin?: string | null;
+    /**
+     * URL de la chaîne YouTube
+     */
+    youtube?: string | null;
+    /**
+     * URL du profil Instagram
+     */
+    instagram?: string | null;
+  };
+  newsletter?: {
+    titre?: string | null;
+    description?: string | null;
+    /**
+     * URL du formulaire d'inscription (Brevo, Mailchimp, etc.)
+     */
+    urlFormulaire?: string | null;
+  };
+  /**
+   * ID Google Analytics (ex: G-XXXXXXXXXX)
+   */
+  googleAnalytics?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -1722,6 +2162,34 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  nomSite?: T;
+  tagline?: T;
+  emailContact?: T;
+  reseaux?:
+    | T
+    | {
+        twitter?: T;
+        linkedin?: T;
+        youtube?: T;
+        instagram?: T;
+      };
+  newsletter?:
+    | T
+    | {
+        titre?: T;
+        description?: T;
+        urlFormulaire?: T;
+      };
+  googleAnalytics?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
